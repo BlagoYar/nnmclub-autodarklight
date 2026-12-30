@@ -15,7 +15,7 @@
 [⬇ Установить NNMClub Clean Tracker Auto Dark-Light](https://raw.githubusercontent.com/BlagoYar/NNM-club-Clean-Tracker/main/nnm-club.user.js)
 
 
-<img width="1632" height="930" alt="7" src="https://github.com/user-attachments/assets/536a0bb6-73d5-490e-a12f-d36900d635aa" />
+![1](https://github.com/user-attachments/assets/536a0bb6-73d5-490e-a12f-d36900d635aa)
 
 
 <img width="1640" height="932" alt="2" src="https://github.com/user-attachments/assets/695851cc-2ea9-4470-b41e-b6e376d14b6c" />
