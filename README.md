@@ -11,3 +11,5 @@
 ПС. Это переработанный/доработанный скрипт "NNM-club - чистый трекер [v0.2] + AdBlock". В светлой теме минимальные визуальные изменения.
 
 > Тестировалось через расширения AdGuard for Windows
+
+[![Install](https://raw.githubusercontent.com/BlagoYar/nnmclub-autodarklight/main/NNM-club%20-%20%D1%87%D0%B8%D1%81%D1%82%D1%8B%D0%B9%20%D1%82%D1%80%D0%B5%D0%BA%D0%B5%D1%80%20%20[%20v0.3%20]%20%2B%20AdBlock.user.js)
