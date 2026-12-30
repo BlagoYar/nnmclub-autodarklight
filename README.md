@@ -12,4 +12,4 @@
 
 > Тестировалось через расширения AdGuard for Windows
 
-[⬇ Установить NNM-club Clean Tracker](https://raw.githubusercontent.com/BlagoYar/NNM-club-Clean-Tracker/main/nnm-club.user.js)
+[⬇ Установить NNMClub Clean Tracker Auto Dark-Light](https://raw.githubusercontent.com/BlagoYar/NNM-club-Clean-Tracker/main/nnm-club.user.js)
