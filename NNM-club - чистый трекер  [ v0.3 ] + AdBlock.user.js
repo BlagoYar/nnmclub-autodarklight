@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         NNM-club - чистый трекер [v0.3] + AdBlock + Авто-тема
 // @description  Более современный и лаконичный вид NNM-Club + скрытие рекламы + автоматическая тёмная/светлая тема по режиму Windows
-// @version      20261223.93-dark
-// @author       Desigher (dark theme added)
-// @license      CC-BY-4.0
+// @version      20261231.96-dark
+// @author       GoogleSBot (dark theme added)
+// @license      MIT
 // @match        *://nnmclub.to/*
 // @match        *://*.nnmclub.to/*
 // @match        *://nnm-club.me/*
@@ -3786,6 +3786,142 @@ img[alt='Free Leech'] {
     }
 }
 `, 'nnmclub-clean-dark-review-fix');
+
+    /* ---------- Верхний баннер, синие полосы, кнопки «Буду качать», рамки блоков ---------- */
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    /* Верхний баннер (Скидка 20%…): светлая плашка → тёмная, ссылка читаемая */
+    html body table.pline,
+    html body .pline {
+        background-color: #202123 !important;
+        box-shadow: none !important;
+        border: 1px solid #3a3e44 !important;
+    }
+    html body table.pline td,
+    html body table.pline tbody tr td.row1,
+    html body .pcatHead,
+    html body .pcatHead td {
+        background-color: #202123 !important;
+        background-image: none !important;
+        color: #d8dce0 !important;
+    }
+    html body table.pline a[style*="green"],
+    html body table.pline a {
+        color: #7fd39a !important;
+    }
+
+    /* Все синие полосы (#6699CC / #D0DFEF / #aec9e4 в inline-стилях) → тёмные */
+    html body [style*="6699CC"], html body [style*="6699cc"],
+    html body [style*="D0DFEF"], html body [style*="d0dfef"],
+    html body [style*="aec9e4"], html body [style*="AEC9E4"],
+    html body [bgcolor="#6699CC"], html body [bgcolor="#6699cc"] {
+        background-color: #26282b !important;
+        background-image: none !important;
+        color: #d8dce0 !important;
+    }
+    html body [style*="6699CC"] a, html body [style*="6699cc"] a,
+    html body [style*="D0DFEF"] a, html body [style*="aec9e4"] a {
+        color: #8AB4F8 !important;
+    }
+    html body [style*="border"][style*="6699CC"], html body [style*="border"][style*="6699cc"],
+    html body [style*="border"][style*="98AAB1"], html body [style*="border"][style*="98aab1"] {
+        border-color: #3a3e44 !important;
+    }
+
+    /* Спойлеры: один контур, без двойной рамки */
+    html body .spoiler-wrap {
+        background-color: #26282b !important;
+        border: 1px solid #3a3e44 !important;
+        border-radius: 3px !important;
+    }
+    html body .spoiler-head {
+        background-color: #2c2e32 !important;
+        color: #c9ced5 !important;
+        border: 0 !important;
+    }
+    html body .spoiler-body {
+        background-color: #202123 !important;
+        border: 0 !important;
+        border-top: 1px solid #3a3e44 !important;
+        color: #d8dce0 !important;
+    }
+
+    /* Блок «Буду качать / Отмена / Уже удалил» */
+    html body form[action^="dl_list.php"] input[type="submit"],
+    html body form[action^="dl_list.php"] input.liteoption,
+    html body form[action^="dl_list.php"] input.mainoption {
+        background-color: #2c2e32 !important;
+        background-image: none !important;
+        border: 1px solid #585e67 !important;
+        border-radius: 3px !important;
+        box-shadow: none !important;
+        color: #e6e9ed !important;
+        opacity: 1 !important;
+        padding: 4px 10px !important;
+        cursor: pointer !important;
+    }
+    html body form[action^="dl_list.php"] input[value="Буду качать"] {
+        background-color: #3f4a32 !important;
+        border-color: #5b6b48 !important;
+    }
+    html body form[action^="dl_list.php"] input[value="Отмена"],
+    html body form[action^="dl_list.php"] input[value="Уже удалил"] {
+        background-color: #524646 !important;
+        border-color: #7a5c5c !important;
+    }
+    html body form[action^="dl_list.php"] input:hover {
+        background-color: #34373c !important;
+    }
+
+    /* Таблица торрента и рамки вокруг неё */
+    html body .btTbl, html body .btTbl td, html body .btTbl tr,
+    html body .row3, html body td.row3 {
+        background-color: #202123 !important;
+        color: #d8dce0 !important;
+        border-color: #3a3e44 !important;
+    }
+    html body .btTbl {
+        border: 1px solid #3a3e44 !important;
+    }
+    html body .btTbl tr.rowlightgreen td {
+        background-color: #2c3a2c !important;
+    }
+    html body table.forumline td.row3,
+    html body table.forumline td.row3 div[style*="border"] {
+        border-color: #3a3e44 !important;
+    }
+}
+`, 'nnmclub-clean-dark-torrent-ui');
+
+    /* ---------- Светлая тема: кнопки «Буду качать / Отмена / Уже удалил» читаемые ---------- */
+    addStyle(`
+@media (prefers-color-scheme: light) {
+    html body form[action^="dl_list.php"] input[type="submit"],
+    html body form[action^="dl_list.php"] input.liteoption,
+    html body form[action^="dl_list.php"] input.mainoption {
+        background-color: #6699CC !important;
+        background-image: none !important;
+        border: 0 !important;
+        border-radius: 2px !important;
+        color: #ffffff !important;
+        opacity: 1 !important;
+        text-shadow: none !important;
+    }
+    html body form[action^="dl_list.php"] input[type="submit"]:hover {
+        background-color: #7BACDC !important;
+        color: #ffffff !important;
+    }
+}
+`, 'nnmclub-clean-light-dl-buttons');
+
+    /* ---------- Пустой рекламный блок вверху (баннер Amnezia, t=1799676) — скрыть целиком ---------- */
+    addStyle(`
+html body table.pline:has(a[href*="t=1799676"]),
+html body table.pline:has(.pcatHead b:empty),
+html body table.pline:has(thead td.pcatHead:empty) {
+    display: none !important;
+}
+`, 'nnmclub-clean-ad-banner-hide');
 
     /* ---------- Рамка iframe «Обзор темы» и цвет названия темы (#006699) в тёмной теме ---------- */
     addStyle(`
