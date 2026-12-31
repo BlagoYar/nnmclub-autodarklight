@@ -1,4 +1,4 @@
-<h1 align="center"><strong>NNMClub Clean Tracker Auto Dark-Light</strong></h1>
+<h1 align="center"><strong>NNM-club - чистый трекер  [ v0.3 ] + AdBlock + Auto Dark-Light</strong></h1>
 
 
 Скрипт для NNM-Club, который:
