@@ -1,3 +1,6 @@
+<h1 align="center"><strong>NNMClub Clean Tracker Auto Dark-Light</strong></h1>
+
+
 Скрипт для NNM-Club, который:
 
 Убирает рекламу и лишние элементы интерфейса.
