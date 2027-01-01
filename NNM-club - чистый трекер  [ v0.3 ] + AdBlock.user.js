@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NNM-club - чистый трекер [v0.3] + AdBlock + Авто-тема
 // @description  Более современный и лаконичный вид NNM-Club + скрытие рекламы + автоматическая тёмная/светлая тема по режиму Windows
-// @version      20270102.134-dark
+// @version      20270102.137-dark
 // @author       GoogleSBot (dark theme added)
 // @license      MIT
 // @match        *://nnmclub.to/*
@@ -1278,7 +1278,51 @@ form[action='search.php?mode=results'] select {
 
 form[action='search.php?mode=results'] > input:focus {
     box-shadow: 0px 2px 6px 0px rgba(50, 50, 50, 0.4);
-    transition: All 0.3s cubic-bezier(.11, 0, .02, 1);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* «Поиск в теме»: тот же размер до клика и в фокусе, кнопка » не сдвигается.
+   Класс hint снимается по клику, и поле иначе получает другие padding/border. */
+html body form[action='search.php?mode=results'] input[name='search_keywords'],
+html body form[action='search.php?mode=results'] input[name='search_keywords']:hover,
+html body form[action='search.php?mode=results'] input[name='search_keywords']:focus {
+    box-sizing: content-box !important;
+    width: 240px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    padding: 6px 8px !important;
+    margin: 0 !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    line-height: 18px !important;
+    vertical-align: middle !important;
+}
+html body form[action='search.php?mode=results'] input[name='search_submit'],
+html body form[action='search.php?mode=results'] input[name='search_submit']:hover {
+    box-sizing: border-box !important;
+    width: auto !important;
+    height: 32px !important;
+    min-width: 40px !important;
+    margin: 0 0 0 6px !important;
+    padding: 0 14px !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: #5c636c !important;
+    border-radius: 3px !important;
+    background-color: #33363a !important;
+    color: #e8edf2 !important;
+    box-shadow: none !important;
+    line-height: 30px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    cursor: pointer !important;
+}
+html body form[action='search.php?mode=results'] input[name='search_submit']:hover {
+    background-color: #3e444b !important;
+    border-color: #8b939c !important;
+    color: #ffffff !important;
 }
 
 input[type='submit'][name='search_submit'][value='»'] {
@@ -4018,7 +4062,10 @@ img[alt='Free Leech'] {
     }
     html body table.pline a[style*="green"],
     html body table.pline a {
-        color: #7fd39a !important;
+        color: #8AB4F8 !important;
+    }
+    html body table.pline a:hover {
+        color: #A8C7FA !important;
     }
 
     /* Все синие полосы (#6699CC / #D0DFEF / #aec9e4 в inline-стилях) → тёмные */
