@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NNM-club - чистый трекер [v0.3] + AdBlock + Авто-тема
 // @description  Более современный и лаконичный вид NNM-Club + скрытие рекламы + автоматическая тёмная/светлая тема по режиму Windows
-// @version      20261231.100-dark
+// @version      20270102.134-dark
 // @author       GoogleSBot (dark theme added)
 // @license      MIT
 // @match        *://nnmclub.to/*
@@ -25,8 +25,217 @@
         const style = document.createElement('style');
         style.id = id;
         style.textContent = css;
-        (document.head || document.documentElement).appendChild(style);
+        const parent = document.head || document.documentElement;
+        if (!parent) {
+            /* Самое начало загрузки: <head> ещё нет. Применяем стиль сразу через adoptedStyleSheets
+               (работает без DOM, до первой отрисовки), иначе — когда появится DOM */
+            try {
+                const sheet = new CSSStyleSheet();
+                sheet.replaceSync(css);
+                document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+                return;
+            } catch (e) {
+                document.addEventListener('DOMContentLoaded', function () { addStyle(css, id); }, { once: true });
+                return;
+            }
+        }
+        parent.appendChild(style);
     }
+
+    /* Повышенная специфичность (html body ...): сайтовый CSS с тем же .header,
+       подключённый позже нашего, иначе перебивает тёмную шапку в Firefox/Chromium */
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    html body .header,
+    html body table.header,
+    html body table.header tbody tr td.row2,
+    html body table.header td.row2 table,
+    html body table.header td.row2 tr,
+    html body table.header td.row2 td,
+    html body .menutable,
+    html body .menubot {
+        background-color: #26282b !important;
+        background-image: none !important;
+        color: #c9ced5 !important;
+    }
+}
+`, 'nnmclub-clean-dark-header-specificity');
+
+    /* Полоса «Правила оформления / Поиск / Как искать…»: вся ячейка — ссылка и подсвечивается
+       целиком, как плитки шапки. Текст-ссылка растягивается на ячейку через ::after */
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    html body .menubot td {
+        position: relative !important;
+        transition: background-color 0.15s ease !important;
+    }
+    html body .menubot td:has(> a:not([href=""])):hover {
+        background-color: #3a3e44 !important;
+    }
+    html body .menubot td > a::after {
+        content: '' !important;
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        z-index: 1 !important;
+    }
+    html body .menubot td > a:hover {
+        background-color: transparent !important;
+        color: #ffffff !important;
+    }
+}
+`, 'nnmclub-clean-dark-menubot-tiles');
+
+    /* Плитки верхней полосы (помечаются скриптом по подписям ссылок) и синие полупрозрачные спойлеры */
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    html body td.nnm-nav-tile {
+        position: relative !important;
+    }
+    html body td.nnm-nav-tile > a::after,
+    html body td.nnm-nav-tile a::after {
+        content: '' !important;
+        position: absolute !important;
+        top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+        z-index: 1 !important;
+    }
+    html body td.nnm-nav-tile:hover {
+        background-color: #3a3e44 !important;
+        background-image: none !important;
+    }
+    html body td.nnm-nav-tile:hover a {
+        color: #ffffff !important;
+    }
+    html body .spoiler-wrap .spoiler-head,
+    html body .spoiler-wrap.nnm-sp-open > .spoiler-head,
+    html body .spoiler-wrap.nnm-sp-open .spoiler-head,
+    html body td.nnm-cat-head,
+    html body td.nnm-cat-head.nnm-cat-open {
+        background-color: rgba(125, 166, 245, 0.38) !important;
+        background-image: none !important;
+        border: 1px solid #69c !important;
+        border-radius: 3px !important;
+        color: #ffffff !important;
+        transition: none !important;
+    }
+    html body .spoiler-wrap .spoiler-head:hover,
+    html body .catHead:has(img[src*="icon_sign_"]):hover,
+    html body td.catHead:has(img[src*="icon_sign_"]):hover {
+        background-color: rgba(125, 166, 245, 0.55) !important;
+        border-color: #9cc8ff !important;
+    }
+    html body .spoiler-wrap .spoiler-head a,
+    html body .spoiler-wrap .spoiler-head .sp-fold,
+    html body td.nnm-cat-head a {
+        color: #ffffff !important;
+    }
+}
+`, 'nnmclub-clean-dark-nav-tiles-spoilers');
+
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    html body tr.nnm-cat-row > td {
+        background-color: rgba(125, 166, 245, 0.38) !important;
+        background-image: none !important;
+        border-color: #69c !important;
+        color: #ffffff !important;
+        transition: none !important;
+    }
+    html body tr.nnm-cat-row > td a {
+        color: #ffffff !important;
+    }
+    html body tr.nnm-cat-row:hover > td {
+        background-color: rgba(125, 166, 245, 0.55) !important;
+    }
+    html body td.catLeft,
+    html body td.rowpic {
+        background-color: rgba(125, 166, 245, 0.38) !important;
+        background-image: none !important;
+        border-color: #202123 !important;
+        color: #ffffff !important;
+        transition: none !important;
+    }
+    html body table.forumline th.thCornerL,
+    html body table.forumline th.thCornerR,
+    html body table.forumline th.thTop {
+        background-color: rgba(125, 166, 245, 0.38) !important;
+        background-image: none !important;
+        border-color: #69c !important;
+        color: #ffffff !important;
+        transition: none !important;
+    }
+}
+`, 'nnmclub-clean-dark-cat-rows');
+
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    /* Таблица с полосами разделов: промежуток cellspacing=1 давал тонкую линию посередине полосы */
+    html body table:has(> tbody > tr.nnm-cat-row),
+    html body table:has(> tr.nnm-cat-row) {
+        border-spacing: 0 !important;
+    }
+}
+`, 'nnmclub-clean-dark-cat-spacing');
+
+
+    /* Полоса меню (.menubot): каждый пункт — li. Вся плитка li подсвечивается и целиком кликабельна;
+       ссылка занимает весь li (без ::after, чтобы не перекрывать выпадающие подменю) */
+    addStyle(`
+@media (prefers-color-scheme: dark) {
+    html body .menubot ul.menu > li {
+        position: relative !important;
+        background-color: transparent !important;
+    }
+    html body .menubot ul.menu > li:hover {
+        background-color: #3a3e44 !important;
+    }
+    html body .menubot td {
+        vertical-align: middle !important;
+    }
+    html body .menubot ul.menu {
+        display: flex !important;
+        width: 100% !important;
+        height: 100% !important;
+        align-items: stretch !important;
+    }
+    html body .menubot ul.menu > li {
+        display: flex !important;
+        flex: 1 1 0 !important;
+        align-items: stretch !important;
+        min-width: 0 !important;
+    }
+    html body .menubot ul.menu > li:not(:has(> a:not([style*="display:none"]):not([style*="display: none"]))) {
+        display: none !important;
+    }
+    html body .menubot ul.menu > li > a:not([style*="display:none"]):not([style*="display: none"]) {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+        padding: 4px 14px !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        background: none !important;
+        color: #c9ced5 !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+    }
+    html body .menubot ul.menu > li:hover > a {
+        color: #ffffff !important;
+    }
+    html body .menubot ul.menu > li > a[style*="display:none"],
+    html body .menubot ul.menu > li > a[style*="display: none"] {
+        display: none !important;
+    }
+    html body .menubot ul.menu > li > a:hover {
+        background: none !important;
+    }
+}
+`, 'nnmclub-clean-dark-menu-li-tiles');
 
     addStyle(`
 .audioplayer,
@@ -2683,31 +2892,33 @@ img[alt='Free Leech'] {
         color: #e6e9ed !important;
     }
 
-    /* Главная: dividers между блоками категорий, как в светлой теме —
-       сине-стальная полоса категории и отдельные строки форумов */
     table.forumline:has(td.catLeft) {
         border-color: #3a3e44 !important;
     }
     table.forumline:has(td.catLeft) th.thCornerL,
     table.forumline:has(td.catLeft) th.thCornerR,
     table.forumline:has(td.catLeft) th.thTop {
-        background-color: #344c66 !important;
+        background-color: rgba(125, 166, 245, 0.38) !important;
         background-image: none !important;
-        border-color: #4e6b8a !important;
-        color: #e6e9ed !important;
+        border-color: #69c !important;
+        color: #ffffff !important;
         box-shadow: none !important;
+        transition: none !important;
     }
     table.forumline:has(td.catLeft) td.catLeft,
     table.forumline:has(td.catLeft) td.rowpic {
-        background-color: #2e435a !important;
+        background-color: rgba(125, 166, 245, 0.38) !important;
         background-image: none !important;
         border-top: 4px solid #151617 !important;
-        border-bottom: 1px solid #4e6b8a !important;
+        border-bottom: 1px solid #202123 !important;
         box-shadow: none !important;
+        transition: none !important;
+        color: #ffffff !important;
     }
     table.forumline:has(td.catLeft) td.catLeft a.cattitle,
-    table.forumline:has(td.catLeft) td.catLeft h2.cattitle {
-        color: #cfe2f5 !important;
+    table.forumline:has(td.catLeft) td.catLeft h2.cattitle,
+    table.forumline:has(td.catLeft) th a {
+        color: #ffffff !important;
     }
     table.forumline:has(td.catLeft) td.row1,
     table.forumline:has(td.catLeft) td.row2 {
@@ -3592,19 +3803,19 @@ img[alt='Free Leech'] {
 @media (prefers-color-scheme: dark) {
     html body table.qt,
     html body .postbody table.qt {
-        background: #4e6b8a !important;
-        border: 1px solid #5c7fa8 !important;
-        border-left: 3px solid #7da6f58f !important;
+        background: #26282b !important;
+        border: 1px solid rgba(125, 166, 245, 0.55) !important;
+        border-left: 3px solid rgba(125, 166, 245, 0.7) !important;
         border-radius: 4px !important;
         margin: 8px 0 10px !important;
-        box-shadow: 0 0 0 1px rgba(122, 186, 255, 0.12) !important;
+        box-shadow: none !important;
     }
     html body table.qt tr:first-child td,
     html body table.qt td:first-child {
-        background: #344c66 !important;
-        color: #e6e9ed !important;
+        background: rgba(125, 166, 245, 0.38) !important;
+        color: #ffffff !important;
         padding: 5px 10px !important;
-        border-bottom: 1px solid #4e6b8a !important;
+        border-bottom: 1px solid rgba(125, 166, 245, 0.55) !important;
     }
     html body table.qt td.quote,
     html body table.qt td.quote div.q,
@@ -4254,12 +4465,90 @@ html body table.pline:has(thead td.pcatHead:empty) {
         });
     }
 
+    /* Плитки верхней полосы: ячейка с одной из этих ссылок получает класс nnm-nav-tile,
+       и вся ячейка подсвечивается и кликабельна (ссылка растянута через ::after) */
+    var NNM_NAV_LABELS = ['Правила оформления', 'Обход блокировок', 'Популярное',
+        'Как искать', 'Как скачивать', 'Как раздавать', 'Спасибо!'];
+    function markNavTiles() {
+        if (!window.matchMedia('(prefers-color-scheme: dark)').matches) return;
+        document.querySelectorAll('a').forEach(function (a) {
+            var t = (a.textContent || '').replace(/\s+/g, ' ').trim();
+            if (NNM_NAV_LABELS.indexOf(t) === -1) return;
+            var td = a.closest('td');
+            if (!td || td.classList.contains('nnm-nav-tile')) return;
+            if (td.querySelectorAll('a').length !== 1) return;
+            td.classList.add('nnm-nav-tile');
+        });
+    }
+
+    /* Полосы разделов с «+/-»: внутренняя ячейка с иконкой icon_sign_* получает класс nnm-cat-head
+       (без вложенных таблиц, чтобы не задеть внешние контейнеры); открыт — icon_sign_minus */
+    /* Окраска строки раздела инлайн с !important — сильнее любых стилей сайта.
+       Наведение обрабатываем событиями мыши; разделитель между ячейками убираем */
+    var NNM_CAT_BG = { closed: 'rgba(125, 166, 245, 0.38)', hover: 'rgba(125, 166, 245, 0.55)', open: 'rgba(125, 166, 245, 0.38)' };
+    function catRowState(tr) {
+        if (tr.matches(':hover')) return tr.classList.contains('nnm-cat-open') ? 'open' : 'hover';
+        return tr.classList.contains('nnm-cat-open') ? 'open' : 'closed';
+    }
+    function paintCatRow(tr, open, hovering) {
+        var cells = Array.prototype.filter.call(tr.children, function (c) { return c.tagName === 'TD' || c.tagName === 'TH'; });
+        if (!tr.dataset.nnmPainted) {
+            tr.dataset.nnmPainted = '1';
+            tr.addEventListener('mouseenter', function () { paintCatRow(tr, tr.classList.contains('nnm-cat-open'), true); });
+            tr.addEventListener('mouseleave', function () { paintCatRow(tr, tr.classList.contains('nnm-cat-open'), false); });
+        }
+        /* Открытая и закрытая полоса одного цвета и той же рамки: без скачка. */
+        var key = hovering ? 'hover' : 'closed';
+        cells.forEach(function (c, i) {
+            c.style.setProperty('background-color', NNM_CAT_BG[key], 'important');
+            c.style.setProperty('background-image', 'none', 'important');
+            c.style.setProperty('border-color', '#202123', 'important');
+            c.style.setProperty('color', '#ffffff', 'important');
+            c.style.setProperty('transition', 'none', 'important');
+            if (i < cells.length - 1) c.style.setProperty('border-right-width', '0', 'important');
+        });
+    }
+
+    function markCatHeads() {
+        document.querySelectorAll('img[src*="icon_sign_"]').forEach(function (img) {
+            var td = img.closest('td, th');
+            var tr = img.closest('tr');
+            if (!td || td.querySelector('table')) return;
+            td.classList.add('nnm-cat-head');
+            var open = /icon_sign_minus/.test(img.getAttribute('src') || '');
+            td.classList.toggle('nnm-cat-open', open);
+            /* Вся строка полосы: ячейки справа (Темы/Сообщения) окрашиваются так же, без разделителя посередине */
+            if (tr && !tr.querySelector('table')) {
+                tr.classList.add('nnm-cat-row');
+                tr.classList.toggle('nnm-cat-open', open);
+                paintCatRow(tr, open, tr.matches(':hover'));
+            }
+        });
+    }
+
+    /* Состояние открыт/закрыт для спойлеров: класс nnm-sp-open у .spoiler-wrap,
+       если тело спойлера видно */
+    function markSpoilerState() {
+        document.querySelectorAll('.spoiler-wrap').forEach(function (w) {
+            var body = w.querySelector('.spoiler-body');
+            var open = !!body && getComputedStyle(body).display !== 'none';
+            w.classList.toggle('nnm-sp-open', open);
+        });
+    }
+    document.addEventListener('click', function () { setTimeout(function () { markSpoilerState(); markCatHeads(); }, 30); }, true);
+
+
     replaceFolderIcons();
     document.addEventListener('DOMContentLoaded', replaceFolderIcons);
+    markNavTiles();
+    markSpoilerState();
+    markCatHeads();
+    document.addEventListener('DOMContentLoaded', function () { markNavTiles(); });
+    window.addEventListener('load', function () { markNavTiles(); });
     window.addEventListener('load', replaceFolderIcons);
     setTimeout(replaceFolderIcons, 400);
     setTimeout(replaceFolderIcons, 1500);
-    new MutationObserver(function () { replaceFolderIcons(); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+    new MutationObserver(function () { replaceFolderIcons(); markNavTiles(); markSpoilerState(); markCatHeads(); }).observe(document.documentElement || document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 
     /* Современные кастомные значки статусов: тёмные чипы 12×12 с
        уровнем-полосками (обычные / бронза / серебро / золото) и
@@ -4624,6 +4913,7 @@ html body table.pline:has(thead td.pcatHead:empty) {
             img.replaceWith(makeBadge(isOnline));
         });
 
+        if (!document.body) return;
         var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
         var nodes = [];
         while (walker.nextNode()) {
@@ -4732,6 +5022,7 @@ if (replyBtns.length && buttonsBar) {
     setTimeout(blockAdFrames, 1500);
     /* Блокировка баннеров между <!-- NNM-Club Ads Start --> ... <!-- NNM-Club Ads End --> и ссылок Amnezia */
     function blockAdBlocks() {
+        if (!document.body) return;
         var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT);
         var c;
         while ((c = walker.nextNode())) {
@@ -4758,7 +5049,7 @@ if (replyBtns.length && buttonsBar) {
     setTimeout(blockAdBlocks, 400);
     setTimeout(blockAdBlocks, 1500);
 
-    new MutationObserver(blockAdFrames).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(blockAdFrames).observe(document.documentElement || document, { childList: true, subtree: true });
 
     /* При @run-at document-start DOM ещё пуст — повторяем все DOM-правки
        сразу после разбора документа, не дожидаясь таймеров 400/1500 мс */
