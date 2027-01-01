@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NNM-club - чистый трекер [v0.3] + AdBlock + Авто-тема
 // @description  Более современный и лаконичный вид NNM-Club + скрытие рекламы + автоматическая тёмная/светлая тема по режиму Windows
-// @version      20261231.96-dark
+// @version      20261231.100-dark
 // @author       GoogleSBot (dark theme added)
 // @license      MIT
 // @match        *://nnmclub.to/*
@@ -4098,8 +4098,33 @@ html body table.pline:has(thead td.pcatHead:empty) {
             'msg_inbox.gif':   { type: 'bar', fill: '#3d5630', stroke: '#9ecd35', line: '#9ecd35', dot: '#9ecd35' },
             'msg_sentbox.gif': { type: 'bar', fill: '#2f3f4d', stroke: '#5ab0ff', line: '#5ab0ff', dot: null },
             'msg_outbox.gif':  { type: 'bar', fill: '#4a3a2e', stroke: '#e0833c', line: '#e0833c', dot: null },
-            'msg_savebox.gif': { type: 'bar', fill: '#353f4a', stroke: '#9ecbff', line: '#9ecbff', dot: null }
+            'msg_savebox.gif': { type: 'bar', fill: '#353f4a', stroke: '#9ecbff', line: '#9ecbff', dot: null },
+            'whosonline.gif': { type: 'online' }
         };
+
+        function buildOnlineSvg() {
+            var NS = 'http://www.w3.org/2000/svg';
+            var svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('class', 'nnm-online');
+            svg.setAttribute('width', '56');
+            svg.setAttribute('height', '56');
+            svg.setAttribute('viewBox', '0 0 56 56');
+            svg.setAttribute('aria-hidden', 'true');
+            function add(tag, attrs) {
+                var el = document.createElementNS(NS, tag);
+                Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+                svg.appendChild(el);
+            }
+            /* боковые фигуры */
+            add('circle', { cx: '14', cy: '24', r: '6', fill: '#5f86c4', opacity: '0.8' });
+            add('path', { d: 'M2 50 C2 41 7 37 14 37 C18 37 20 38 21 39 L21 50 Z', fill: '#3a5f96', opacity: '0.85' });
+            add('circle', { cx: '42', cy: '24', r: '6', fill: '#5f86c4', opacity: '0.8' });
+            add('path', { d: 'M54 50 C54 41 49 37 42 37 C38 37 36 38 35 39 L35 50 Z', fill: '#3a5f96', opacity: '0.85' });
+            /* центральная фигура */
+            add('circle', { cx: '28', cy: '20', r: '8', fill: '#8ab4f8', stroke: '#c6dcff', 'stroke-width': '1' });
+            add('path', { d: 'M12 50 C12 36 20 31 28 31 C36 31 44 36 44 50 Z', fill: '#4f7cc0', stroke: '#8ab4f8', 'stroke-width': '1', 'stroke-linejoin': 'round' });
+            return svg;
+        }
 
         document.querySelectorAll('img').forEach(function (img) {
             var src = (img.getAttribute('src') || '');
@@ -4138,6 +4163,7 @@ html body table.pline:has(thead td.pcatHead:empty) {
                     dot: isNew ? pmStyle.dot : null
                 };
             }
+            if (st.type === 'online') { img.replaceWith(buildOnlineSvg()); return; }
             var isFolder = st.type === 'folder';
             var w = isFolder ? 35 : 22;
             var h = isFolder ? 35 : 19;
@@ -4229,8 +4255,11 @@ html body table.pline:has(thead td.pcatHead:empty) {
     }
 
     replaceFolderIcons();
+    document.addEventListener('DOMContentLoaded', replaceFolderIcons);
+    window.addEventListener('load', replaceFolderIcons);
     setTimeout(replaceFolderIcons, 400);
     setTimeout(replaceFolderIcons, 1500);
+    new MutationObserver(function () { replaceFolderIcons(); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 
     /* Современные кастомные значки статусов: тёмные чипы 12×12 с
        уровнем-полосками (обычные / бронза / серебро / золото) и
