@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NNM-club - чистый трекер [v0.3] + AdBlock + Авто-тема
 // @description  Более современный и лаконичный вид NNM-Club + скрытие рекламы + автоматическая тёмная/светлая тема по режиму Windows
-// @version      20270102.137-dark
+// @version      20270102.138-dark
 // @author       GoogleSBot (dark theme added)
 // @license      MIT
 // @match        *://nnmclub.to/*
@@ -259,6 +259,17 @@ font[color="navy" i],
     color: #FFFFFF !important;
 }
 `, 'nnmclub-color-000000');
+
+    addStyle(`
+font[color="#0040BF" i],
+font[color="navy" i],
+[style*="color:#0040BF" i],
+[style*="color: #0040BF" i],
+[style*="color:navy" i],
+[style*="color: navy" i] {
+    color: #95b8ff !important;
+}
+`, 'nnmclub-color-0040BF');
 
     addStyle(`
 .audioplayer,
