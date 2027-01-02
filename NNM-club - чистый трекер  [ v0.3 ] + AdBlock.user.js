@@ -238,6 +238,29 @@
 `, 'nnmclub-clean-dark-menu-li-tiles');
 
     addStyle(`
+/* Глобальная замена синего #000080 сайта на #6b6bff */
+font[color="#000080" i],
+font[color="navy" i],
+[style*="color:#000080" i],
+[style*="color: #000080" i],
+[style*="color:navy" i],
+[style*="color: navy" i] {
+    color: #a5a5fb !important;
+}
+`, 'nnmclub-color-000080');
+
+    addStyle(`
+font[color="#000000" i],
+font[color="navy" i],
+[style*="color:#000000" i],
+[style*="color: #000000" i],
+[style*="color:navy" i],
+[style*="color: navy" i] {
+    color: #FFFFFF !important;
+}
+`, 'nnmclub-color-000000');
+
+    addStyle(`
 .audioplayer,
 .total-users,
 .skin-block,
